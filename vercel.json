@@ -4,5 +4,10 @@
   "buildCommand": null,
   "installCommand": null,
   "outputDirectory": "webext",
-  "redirects": [{ "source": "/", "destination": "/preview/", "permanent": false }]
+  "redirects": [{ "source": "/", "destination": "/preview/", "permanent": false }],
+  "git": {
+    "deploymentEnabled": {
+      "dependabot/**": false
+    }
+  }
 }
