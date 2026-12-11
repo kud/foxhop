@@ -4,7 +4,7 @@ updates:
     directories:
       - "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     open-pull-requests-limit: 2
     groups:
       minor-patch:
@@ -19,7 +19,7 @@ updates:
       - "/cli"
       - "/webext"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     open-pull-requests-limit: 2
     groups:
       minor-patch:
