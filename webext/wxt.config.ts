@@ -61,6 +61,9 @@ export default defineConfig({
       // so its functions must stay self-contained: an unminified bundle ships
       // them, and the stylesheets, as written.
       minify: false,
+      // Unminified output names each module in a comment, by absolute path for
+      // the background: off, or the package would differ between checkouts.
+      rolldownOptions: { experimental: { attachDebugInfo: "none" } },
       // Every supported Firefox preloads modules natively.
       modulePreload: { polyfill: false },
     },
