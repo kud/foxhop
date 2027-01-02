@@ -1,4 +1,8 @@
-// The toolbar icon variants under src/icons/toolbar/, stored under
+import "@kud/webext-ui/tokens.css"
+import "@kud/webext-ui/webext-ui.css"
+import "./options.css"
+
+// The toolbar icon variants under public/icons/toolbar/, stored under
 // "toolbarIcon" in browser.storage.local. The background script applies the
 // choice, so writing the key is the whole of this page's job.
 const TOOLBAR_ICONS = ["leaping-fox", "fox-head", "fox-tab", "tail-hop"]

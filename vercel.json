@@ -1,9 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": null,
-  "installCommand": null,
-  "outputDirectory": "webext",
+  "buildCommand": "npm run build:preview -w webext",
+  "installCommand": "npm ci",
+  "outputDirectory": "webext/preview-dist",
   "redirects": [{ "source": "/", "destination": "/preview/", "permanent": false }],
   "git": {
     "deploymentEnabled": {

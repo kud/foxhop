@@ -3,7 +3,7 @@ import {
   resolveContainer,
   EXTENSION_CAPABILITIES,
   pickContainerWindow,
-} from "../../webext/src/container.js"
+} from "../../webext/utils/container.js"
 import {
   containerFlag,
   supportsContainers,

@@ -1,17 +1,45 @@
 name: Release WebExtension
 
+# Run by hand from main once the version bump is committed there (see
+# bin/release-webext.sh). The shared workflow checks the branch, the version and
+# the tag, signs, then tags webext-v<version> itself unless that tag already
+# points at the released commit.
+
 on:
-  push:
-    tags: ["webext-v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, as committed in webext/package.json"
+        required: true
+        type: string
+
+concurrency:
+  group: release-webext
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
+  # The shared workflow does not lint, so the build is checked here first.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w webext
+      - run: npm run lint -w webext
+
   release:
+    needs: lint
     uses: kud/webext/.github/workflows/release-extension.yml@main
     with:
       root: webext
-      ignore-files: publish.sh amo amo/** preview preview/**
+      version: ${{ inputs.version }}
+      tag-prefix: webext-v
       icon: assets/icons/foxhop-128.png
     secrets: inherit

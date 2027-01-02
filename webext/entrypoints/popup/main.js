@@ -1,4 +1,7 @@
-import { findMatchingTab } from "../match.js"
+import "@kud/webext-ui/tokens.css"
+import "@kud/webext-ui/webext-ui.css"
+import "./popup.css"
+import { findMatchingTab } from "../../utils/match.js"
 
 const listEl = document.getElementById("list")
 const stateEl = document.getElementById("state")

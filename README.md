@@ -45,7 +45,7 @@ foxhop install        # register the native messaging host with Firefox
 Then install the Firefox extension:
 
 - **Permanent** — install from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/foxhop/) — the signed, auto-updating listing.
-- **Temporary (development)** — open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select `webextension/manifest.json` from this repo.
+- **Temporary (development)** — open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select `webext/.output/firefox-mv2/manifest.json` after `npm install && npm run build -w webext`.
 
 `foxhop paste` and `foxhop read` need access to page content, which the extension does not ask for at install. To use them, open Fox Hop's settings (toolbar button → **Settings**) and click **Grant** under **Page access**. Focusing tabs works without it.
 
@@ -78,20 +78,28 @@ cd cli && npm run dev        # run from source via tsx
 cd cli && npm test           # vitest suite
 
 # Extension
-cd webextension && npm run dev  # launch Firefox Nightly with the extension loaded
-cd webextension && npm run lint # web-ext lint
+cd webext && npm run dev     # launch Firefox Nightly with the extension loaded
+cd webext && npm run build   # build into webext/.output/firefox-mv2
+cd webext && npm run lint    # web-ext lint, on that build
+cd webext && npm run zip     # package and sources archive, in webext/.output
+```
+
+The extension is built with [WXT](https://wxt.dev) (Node 22 or later); `webext/wxt.config.ts` holds its manifest and `webext/package.json` its version. To rebuild the published package from the sources archive, unpack it and run, from its root:
+
+```sh
+npm ci
+npm run zip -w webext   # webext/.output/foxhop-extension-<version>-firefox.zip
 ```
 
 ### Popup preview
 
-The real popup runs on fixture data in any static server, no build step. From the repo root:
+The real popup runs on fixture data in a plain web page. From the repo root:
 
 ```sh
-npx serve webext
-# open http://localhost:3000/preview/ (the port is printed)
+npm run preview -w webext   # builds, serves and opens /preview/
 ```
 
-`webext/preview/` renders `src/popup/popup.html` once per fixture in `preview/fixtures/`, light and dark, plus `src/options/options.html` light and dark. `browser-shim.js` stands in for the `browser` API; clicks change state in memory only and writes are logged to the console. `vercel.json` serves `webext/` as-is for hosting.
+`webext/preview/` renders the popup once per fixture in `preview/fixtures/`, light and dark, plus the options page light and dark. `browser-shim.js` stands in for the `browser` API; clicks change state in memory only and writes are logged to the console. `vercel.json` builds and hosts the same pages.
 
 ## Updating the AMO listing
 

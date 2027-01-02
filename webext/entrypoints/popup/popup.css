@@ -1,8 +1,7 @@
 /* Fox Hop — popup identity.
  *
- * Everything shared lives in the vendored design system at src/vendor/
- * (@kud/webext-ui). Re-sync with:
- *   npx @kud/webext-ui@latest sync src/vendor/
+ * Everything shared lives in the @kud/webext-ui design system, which main.js
+ * imports before this file.
  *
  * This is the full-bleed archetype: 360px wide, no body padding, edge-to-edge
  * rows. The compact popups (gmeet, notionish, smoothgpt) use the narrow one.
