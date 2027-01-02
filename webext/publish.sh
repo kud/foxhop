@@ -18,7 +18,7 @@ cd "$(dirname "$0")"
 export WEB_EXT_API_KEY="$MOZILLA_ADDONS_JWT_ISSUER"
 export WEB_EXT_API_SECRET="$MOZILLA_ADDONS_JWT_SECRET"
 
-VERSION=$(node -p "require('./manifest.json').version")
+VERSION=$(node -p "require('./package.json').version")
 echo "→ Submitting Fox Hop v${VERSION} to the AMO listed channel…"
 npm run sign:listed
 echo "✓ Submitted v${VERSION} to the listed channel — it goes live once Mozilla approves it."

@@ -97,7 +97,7 @@ describe("page access", () => {
   it("matches the error the extension sends", async () => {
     const access = await import("../src/page-access.js")
     const background = readFileSync(
-      new URL("../../webext/src/background.js", import.meta.url),
+      new URL("../../webext/entrypoints/background.js", import.meta.url),
       "utf8",
     )
     expect(background).toContain(`const NO_PAGE_ACCESS = "${access.NO_PAGE_ACCESS}"`)

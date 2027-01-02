@@ -6,3 +6,6 @@ web-ext-artifacts
 .amo-metadata.json
 .amo-upload-uuid
 .vercel
+.output
+.wxt
+preview-dist

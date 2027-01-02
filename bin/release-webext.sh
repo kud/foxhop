@@ -3,10 +3,10 @@
 # foxhop extension release — version bump for the Firefox extension surface.
 #
 # Mirrors bin/release.sh (the CLI line). npm is the version authority: we bump
-# webext/package.json via `npm version -w webext`, then sync that version
-# into webext/manifest.json (the value AMO actually reads). We commit, tag
-# `webext-v<ver>` at the repo root, and push — which fires
-# .github/workflows/release-webext.yml to sign + upload the listed AMO version.
+# webext/package.json via `npm version -w webext`, which the build writes into
+# the manifest AMO reads. We commit and push to main; the release itself is then
+# run by hand from .github/workflows/release-webext.yml, which signs + uploads
+# the listed AMO version and tags `webext-v<ver>`.
 #
 # The CLI releases on its own line (`cli-v*`) via bin/release.sh; this script only
 # touches the extension.
@@ -39,26 +39,14 @@ if [[ -n $(git status --porcelain) ]]; then
   git aicommit
 fi
 
-# Bump the extension workspace, then mirror the version into the manifest. The
-# perl edit targets only the top-level "version" line (not "manifest_version"),
-# preserving the file's formatting.
+# Bump the extension workspace; the manifest takes its version from there.
 npm version "$BUMP" --no-git-tag-version -w webext >/dev/null
 VERSION=$(node -p "require('./webext/package.json').version")
-perl -i -pe 's/^(\s*"version":\s*")[^"]+(")/${1}'"$VERSION"'${2}/' webext/manifest.json
-TAG="webext-v${VERSION}"
 
-git add webext/package.json webext/manifest.json package-lock.json
+git add webext/package.json package-lock.json
 git commit -m "🏷️ release(webext): v${VERSION}"
-git tag -a "$TAG" -m "$TAG"
-
-# Fail loud if the tag did not materialise — never report a release that the
-# workflow will never see.
-if ! git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
-  echo "✗ tag ${TAG} was not created — aborting before push" >&2
-  exit 1
-fi
-
 git push origin main
-git push origin "$TAG"
 
-echo "✓ released ${TAG} — release-webext.yml will sign & upload the listed AMO version ${VERSION}"
+echo "✓ bumped the extension to ${VERSION} on main — nothing is released yet."
+echo "  Next, run the release, which signs, uploads to AMO and tags webext-v${VERSION}:"
+echo "  gh workflow run release-webext.yml --ref main -f version=${VERSION}"

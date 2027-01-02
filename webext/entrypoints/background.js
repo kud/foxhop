@@ -1,10 +1,11 @@
-import { matchesTarget } from "./match.js"
-import { pasteInPage, readInPage } from "./page.js"
+import { defineBackground } from "wxt/utils/define-background"
+import { matchesTarget } from "../utils/match.js"
+import { pasteInPage, readInPage } from "../utils/page.js"
 import {
   resolveContainer,
   pickContainerWindow,
   EXTENSION_CAPABILITIES,
-} from "./container.js"
+} from "../utils/container.js"
 
 const HOST_NAME = "io.kud.foxhop"
 
@@ -295,33 +296,6 @@ const requestConfig = (op, extra = {}) =>
     port.postMessage({ cfgId, op, ...extra })
   })
 
-browser.runtime.onMessage.addListener((message) => {
-  switch (message?.type) {
-    case "status":
-      return Promise.resolve({ ok: true, connected: Boolean(port) })
-    case "targets":
-      return requestConfig("config:read")
-    case "focus":
-      return focusTab(message.target).then((result) => ({
-        ok: true,
-        ...result,
-      }))
-    case "add":
-      return requestConfig("config:add", {
-        url: message.url,
-        title: message.title,
-      })
-    case "upsert":
-      return requestConfig("config:upsert", { target: message.target })
-    case "remove":
-      return requestConfig("config:remove", { name: message.name })
-    case "favorite":
-      return requestConfig("config:favorite", { name: message.name })
-    default:
-      return Promise.resolve({ ok: false, error: "unknown message" })
-  }
-})
-
 const connect = () => {
   port = browser.runtime.connectNative(HOST_NAME)
 
@@ -351,8 +325,6 @@ const connect = () => {
   })
 }
 
-connect()
-
 // --- Toolbar icon ----------------------------------------------------------
 // The toolbar icon is a user setting stored under "toolbarIcon" ("leaping-fox" by
 // default). The default is the manifest icon, so path null restores theme_icons; any other
@@ -367,7 +339,7 @@ const applyToolbarIcon = async (id) => {
       await browser.browserAction.setIcon({ path: null })
     } else {
       await browser.browserAction.setIcon({
-        path: browser.runtime.getURL(`src/icons/toolbar/${choice}.svg`),
+        path: browser.runtime.getURL(`icons/toolbar/${choice}.svg`),
       })
     }
   } catch {}
@@ -380,10 +352,44 @@ const loadToolbarIcon = async () => {
   } catch {}
 }
 
-browser.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && "toolbarIcon" in changes) {
-    applyToolbarIcon(changes.toolbarIcon.newValue)
-  }
-})
+// Everything that touches the browser at start-up runs here, synchronously and
+// in this order. The build loads this file to read its options, so nothing
+// outside main() may call the browser API.
+export default defineBackground(() => {
+  browser.runtime.onMessage.addListener((message) => {
+    switch (message?.type) {
+      case "status":
+        return Promise.resolve({ ok: true, connected: Boolean(port) })
+      case "targets":
+        return requestConfig("config:read")
+      case "focus":
+        return focusTab(message.target).then((result) => ({
+          ok: true,
+          ...result,
+        }))
+      case "add":
+        return requestConfig("config:add", {
+          url: message.url,
+          title: message.title,
+        })
+      case "upsert":
+        return requestConfig("config:upsert", { target: message.target })
+      case "remove":
+        return requestConfig("config:remove", { name: message.name })
+      case "favorite":
+        return requestConfig("config:favorite", { name: message.name })
+      default:
+        return Promise.resolve({ ok: false, error: "unknown message" })
+    }
+  })
 
-loadToolbarIcon()
+  connect()
+
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && "toolbarIcon" in changes) {
+      applyToolbarIcon(changes.toolbarIcon.newValue)
+    }
+  })
+
+  loadToolbarIcon()
+})

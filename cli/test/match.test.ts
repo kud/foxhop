@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest"
 import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { findMatchingTab, matchesTarget } from "../../webext/src/match.js"
+import { findMatchingTab, matchesTarget } from "../../webext/utils/match.js"
 
 const tab = (url: string, title = "", favIconUrl = "") => ({
   url,
@@ -152,11 +152,11 @@ describe("background uses the shared matcher", () => {
     const background = readFileSync(
       join(
         dirname(fileURLToPath(import.meta.url)),
-        "../../webext/src/background.js",
+        "../../webext/entrypoints/background.js",
       ),
       "utf8",
     )
-    expect(background).toMatch(/from ["']\.\/match\.js["']/)
+    expect(background).toMatch(/from ["']\.\.\/utils\/match\.js["']/)
     expect(background).toContain("matchesTarget")
     expect(background).not.toContain(".includes(match)")
   })

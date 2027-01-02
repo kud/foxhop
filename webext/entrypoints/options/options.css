@@ -1,8 +1,7 @@
 /* Fox Hop — options identity.
  *
- * Everything shared lives in the vendored design system at src/vendor/
- * (@kud/webext-ui). Re-sync with:
- *   npx @kud/webext-ui@latest sync src/vendor/
+ * Everything shared lives in the @kud/webext-ui design system, which main.js
+ * imports before this file.
  *
  * There is no colour override here — this extension's orange is the design
  * system's default accent.

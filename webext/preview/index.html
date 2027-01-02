@@ -285,7 +285,7 @@
         const host = document.getElementById("toolbars")
         const enlarged = document.getElementById("enlarged")
         for (const [id, label] of variants) {
-          const svg = await (await fetch(`../src/icons/toolbar/${id}.svg`)).text()
+          const svg = await (await fetch(`../icons/toolbar/${id}.svg`)).text()
           const group = document.createElement("div")
           group.innerHTML =
             `<h3>${label}</h3>` +

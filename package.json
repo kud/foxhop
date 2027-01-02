@@ -15,7 +15,7 @@
     "build": "npm run build -w cli",
     "typecheck": "npm run typecheck -w cli",
     "test": "npm run test -w cli",
-    "lint": "npm run lint -w webext",
+    "lint": "npm run build -w webext && npm run lint -w webext",
     "dev:cli": "npm run dev -w cli",
     "dev:webext": "npm run dev -w webext",
     "amo:listing": "npx -y @kud/amo-cli@0.1.1 listing push --listing webext/amo/listing.json --guid foxhop@kud.io --icon assets/icons/foxhop-128.png --screenshots webext/amo/screenshots",
